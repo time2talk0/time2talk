@@ -13,11 +13,27 @@ document.querySelectorAll('[data-lightbox]').forEach(b=>b.addEventListener('clic
 dlg?.querySelector('.lightbox-close')?.addEventListener('click',()=>dlg.close());dlg?.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
 
 
+// Load YouTube only when the visitor plays the studio tour.
+const tourLink = document.querySelector('[data-play-tour]');
+tourLink?.addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (location.protocol === 'file:') return;
+  event.preventDefault();
+  const player = document.createElement('iframe');
+  player.title = 'Time 2 Talk studio preview';
+  player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  player.allowFullscreen = true;
+  player.referrerPolicy = 'strict-origin-when-cross-origin';
+  player.src = 'https://www.youtube-nocookie.com/embed/tIGvbc1iJkM?autoplay=1&playsinline=1&rel=0';
+  tourLink.replaceWith(player);
+  player.focus();
+});
+
 // Booking quote calculator
 (()=>{
   const calc=document.querySelector('[data-booking-calculator]');
   if(!calc) return;
-  const R={studio:3000,post:3500,host:1500,advance:1000};
+  const R={studio:2000,post:2000,host:1500,advance:1000};
   const q=s=>calc.querySelector(s);
   const hours=q('#studio-hours'), post=q('#add-post'), postHours=q('#post-hours'), host=q('#add-host');
   const postWrap=q('[data-post-hours-wrap]');
@@ -42,7 +58,7 @@ dlg?.querySelector('.lightbox-close')?.addEventListener('click',()=>dlg.close())
     const lines=[
       'Time 2 Talk — Studio Quote',
       `Studio: ${h} hr × ${money(R.studio)} = ${money(studioCost)}`,
-      post.checked?`Post-production: ${ph} hr × ${money(R.post)} = ${money(postCost)} (includes 1 Teaser, 1 Podcast & 3 Reels; extra reel ₹500 each)`:'Post-production: Not selected',
+      post.checked?`Post-production: ${ph} hr × ${money(R.post)} = ${money(postCost)}\nIncludes 1 premium trailer, 1 long-form video and 3 high-impact short videos.\nDelivery within 7 working days.`:'Post-production: Not selected',
       host.checked?`Host: ${h} hr × ${money(R.host)} = ${money(hostCost)}`:'Host: Not selected',
       `Estimated total: ${money(total)}`,
       `Advance to confirm booking: ${money(R.advance)}`,
